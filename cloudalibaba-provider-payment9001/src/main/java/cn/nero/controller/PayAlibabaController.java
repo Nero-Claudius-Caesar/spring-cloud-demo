@@ -1,0 +1,55 @@
+package cn.nero.controller;
+
+import cn.hutool.core.util.IdUtil;
+import cn.nero.dto.PayDTO;
+import cn.nero.global.GlobalResponse;
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+
+/**
+ * @author Nero Claudius
+ * @version 1.0.0
+ * @since 2026/4/12
+ */
+@Slf4j
+@RestController
+public class PayAlibabaController {
+
+    @Value("${server.port}")
+    private String serverPort;
+
+    @GetMapping(value = "/pay/nacos/{id}")
+    public String getPayInfo(@PathVariable("id") Integer id)
+    {
+        return "nacos registry, serverPort: "+ serverPort+"\t id"+id;
+    }
+
+    @GetMapping("/pay/nacos/get/{orderNo}")
+    @SentinelResource(value = "getPayByOrderNo", blockHandler = "handlerBlockHandler")
+    public GlobalResponse getPayByOrderNo(@PathVariable("orderNo") String orderNo)
+    {
+        //模拟从数据库查询出数据并赋值给DTO
+        PayDTO payDTO = new PayDTO();
+
+        payDTO.setId(1024);
+        payDTO.setOrderNo(orderNo);
+        payDTO.setAmount(BigDecimal.valueOf(9.9));
+        payDTO.setPayNo("pay:" + IdUtil.fastUUID());
+        payDTO.setUserId(1);
+
+        return GlobalResponse.success("查询返回值："+payDTO);
+    }
+    public GlobalResponse handlerBlockHandler(@PathVariable("orderNo") String orderNo, BlockException exception)
+    {
+        return GlobalResponse.failure(500,"getPayByOrderNo服务不可用，" +
+                                                              "触发sentinel流控配置规则"+"\t"+"o(╥﹏╥)o");
+    }
+
+}

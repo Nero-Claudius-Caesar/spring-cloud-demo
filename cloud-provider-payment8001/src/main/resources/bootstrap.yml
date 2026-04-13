@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: cloud-provider-payment8001
+  cloud:
+    consul:
+      host: localhost
+      port: 8500
+      discovery:
+        service-name: cloud-payment-provider
+      config:
+        profile-separator: '-'
+        format: yaml

@@ -1,0 +1,45 @@
+server:
+  port: 9527
+
+spring:
+  application:
+    name: cloud-gateway
+  cloud:
+    consul:
+      host: localhost
+      port: 8500
+      discovery:
+        service-name: ${spring.application.name}
+        prefer-ip-address: true
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: getGatewayPay
+              uri: lb://cloud-payment-provider
+              predicates:
+                - Path=/pay/gateway/get/**
+            - id: getGatewayInfo
+              uri: lb://cloud-payment-provider
+              predicates:
+                - Path=/pay/gateway/info
+                # - Cookie=username,nero
+                # - Header=X-Request-Id, \d+
+                # - Host=*.neroclaudius.cn
+                # - Query=color, (?:red|green|yellow)
+                # - Method=GET, POST
+                - Identity=GOLDEN
+            - id: gatewayFilterRequestHeader
+              uri: lb://cloud-payment-provider
+              predicates:
+                - Path=/gateway/filter/requestHeader
+              filters:
+                - AddTraceRequestHeader=traceId
+            - id: pathHello
+              uri: lb://cloud-payment-provider
+              predicates:
+                - Path=/youGuess
+              filters:
+                # - PrefixPath=/gateway/path
+                - SetPath=/gateway/path/hello
+                # - RedirectTo=302, https://www.baidu.com
